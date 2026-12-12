@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task & Performance Tracker | Satyam Anand</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 2rem 5%;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            color: var(--accent);
+            font-size: 2rem;
+            margin-bottom: 0.4rem;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        /* Stats Dashboard */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 1.2rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card h3 {
+            font-size: 1.8rem;
+            color: var(--accent);
+        }
+        .stat-card.pending h3 { color: var(--warning); }
+        .stat-card.completed h3 { color: var(--success); }
+        .stat-card span {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        /* Form */
+        .task-form {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 0.8rem;
+        }
+        input, select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        button {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 0.75rem 1.4rem;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: var(--accent-hover);
+            color: #fff;
+        }
+        /* Filters */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: var(--card);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.9rem;
+            font-size: 0.85rem;
+        }
+        .filter-btn.active {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+        }
+        /* Task List */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .task-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 1rem 1.2rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex: 1;
+        }
+        .task-info input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .task-title {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .task-item.done .task-title {
+            text-decoration: line-through;
+            color: var(--muted);
+        }
+        .subject-badge {
+            background: var(--bg);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.78rem;
+        }
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-sm {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.8rem;
+        }
+        .btn-edit {
+            background: #334155;
+            color: var(--text);
+        }
+        .btn-edit:hover {
+            background: #475569;
+        }
+        .btn-delete {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+        .empty-msg {
+            text-align: center;
+            color: var(--muted);
+            padding: 2rem;
+            background: var(--card);
+            border-radius: 8px;
+            border: 1px dashed var(--border);
+        }
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        @media (max-width: 650px) {
+            .task-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Student Task & Performance Tracker</h1>
+        <p>Organize study tasks by subject and track daily completion progress (Saved in Browser localStorage)</p>
+    </header>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3 id="totalCount">0</h3>
+            <span>Total Tasks</span>
+        </div>
+        <div class="stat-card pending">
+            <h3 id="pendingCount">0</h3>
+            <span>Pending Tasks</span>
+        </div>
+        <div class="stat-card completed">
+            <h3 id="completedCount">0</h3>
+            <span>Completed Tasks</span>
+        </div>
+        <div class="stat-card">
+            <h3 id="completionRate">0%</h3>
+            <span>Completion Rate</span>
+        </div>
+    </div>
+
+    <form class="task-form" id="taskForm">
+        <input type="text" id="taskInput" placeholder="Enter study task (e.g., Practice C arrays & pointers)" required>
+        <select id="subjectInput" aria-label="Select Subject">
+            <option value="C Programming">C Programming</option>
+            <option value="Python">Python</option>
+            <option value="Web Development">Web Development</option>
+            <option value="DBMS & SQL">DBMS & SQL</option>
+            <option value="General Study">General Study</option>
+        </select>
+        <button type="submit" id="submitBtn">Add Task</button>
+    </form>
+
+    <div class="filters">
+        <div class="filter-group" id="statusFilters">
+            <button type="button" class="filter-btn active" data-status="all">All</button>
+            <button type="button" class="filter-btn" data-status="pending">Pending</button>
+            <button type="button" class="filter-btn" data-status="completed">Completed</button>
+        </div>
+        <select id="subjectFilter" aria-label="Filter by Subject">
+            <option value="all">All Subjects</option>
+            <option value="C Programming">C Programming</option>
+            <option value="Python">Python</option>
+            <option value="Web Development">Web Development</option>
+            <option value="DBMS & SQL">DBMS & SQL</option>
+            <option value="General Study">General Study</option>
+        </select>
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+
+    <footer>
+        <p>Built by Satyam Anand | Data stored locally using browser localStorage</p>
+    </footer>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem('satyam_study_tasks')) || [];
+    let editId = null;
+    let currentStatusFilter = 'all';
+    let currentSubjectFilter = 'all';
+
+    const taskForm = document.getElementById('taskForm');
+    const taskInput = document.getElementById('taskInput');
+    const subjectInput = document.getElementById('subjectInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const taskList = document.getElementById('taskList');
+    const subjectFilter = document.getElementById('subjectFilter');
+    const statusButtons = document.querySelectorAll('#statusFilters .filter-btn');
+
+    function saveTasks() {
+        localStorage.setItem('satyam_study_tasks', JSON.stringify(tasks));
+    }
+
+    function updateStats() {
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        const pending = total - completed;
+        const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        document.getElementById('totalCount').textContent = total;
+        document.getElementById('pendingCount').textContent = pending;
+        document.getElementById('completedCount').textContent = completed;
+        document.getElementById('completionRate').textContent = `${rate}%`;
+    }
+
+    function renderTasks() {
+        taskList.innerHTML = '';
+
+        const filtered = tasks.filter(task => {
+            const matchesStatus =
+                currentStatusFilter === 'all' ||
+                (currentStatusFilter === 'completed' && task.completed) ||
+                (currentStatusFilter === 'pending' && !task.completed);
+            const matchesSubject =
+                currentSubjectFilter === 'all' || task.subject === currentSubjectFilter;
+            return matchesStatus && matchesSubject;
+        });
+
+        if (filtered.length === 0) {
+            taskList.innerHTML = '<div class="empty-msg">No tasks found for the selected filter. Add a task above to get started!</div>';
+            updateStats();
+            return;
+        }
+
+        filtered.forEach(task => {
+            const item = document.createElement('div');
+            item.className = `task-item ${task.completed ? 'done' : ''}`;
+            item.innerHTML = `
+                <div class="task-info">
+                    <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleComplete(${task.id})" aria-label="Mark task completed">
+                    <div>
+                        <div class="task-title">${escapeHTML(task.title)}</div>
+                        <span class="subject-badge">${escapeHTML(task.subject)}</span>
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <button type="button" class="btn-sm btn-edit" onclick="editTask(${task.id})">Edit</button>
+                    <button type="button" class="btn-sm btn-delete" onclick="deleteTask(${task.id})">Delete</button>
+                </div>
+            `;
+            taskList.appendChild(item);
+        });
+
+        updateStats();
+    }
+
+    function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    taskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = taskInput.value.trim();
+        const subject = subjectInput.value;
+        if (!title) return;
+
+        if (editId !== null) {
+            tasks = tasks.map(t => t.id === editId ? { ...t, title, subject } : t);
+            editId = null;
+            submitBtn.textContent = 'Add Task';
+        } else {
+            tasks.unshift({
+                id: Date.now(),
+                title,
+                subject,
+                completed: false
+            });
+        }
+
+        taskInput.value = '';
+        saveTasks();
+        renderTasks();
+    });
+
+    window.toggleComplete = function(id) {
+        tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+        saveTasks();
+        renderTasks();
+    };
+
+    window.editTask = function(id) {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+        taskInput.value = task.title;
+        subjectInput.value = task.subject;
+        editId = id;
+        submitBtn.textContent = 'Update Task';
+        taskInput.focus();
+    };
+
+    window.deleteTask = function(id) {
+        tasks = tasks.filter(t => t.id !== id);
+        if (editId === id) {
+            editId = null;
+            taskInput.value = '';
+            submitBtn.textContent = 'Add Task';
+        }
+        saveTasks();
+        renderTasks();
+    };
+
+    statusButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            statusButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentStatusFilter = btn.dataset.status;
+            renderTasks();
+        });
+    });
+
+    subjectFilter.addEventListener('change', (e) => {
+        currentSubjectFilter = e.target.value;
+        renderTasks();
+    });
+
+    renderTasks();
+</script>
+
+</body>
+</html>
